@@ -63,7 +63,7 @@ to `.env` to override locally.
 | Variable | Default | Purpose |
 |---|---|---|
 | `APP_ENV` | `development` | Selects the config class: `development`, `testing`, `production`. |
-| `SECRET_KEY` | dev value | Signing key. **Required** when `APP_ENV=production`. |
+| `SECRET_KEY` | dev value | Signing key. In production, required, unique, non-placeholder, and at least 32 characters. |
 | `DATABASE_URL` | `sqlite:///instance/shop.db` | Any SQLAlchemy URL. |
 | `COOKIE_SECURE` | `0` | Set to `1` when serving over HTTPS. |
 | `FLASK_DEBUG` | `0` | Flask debug server and reloader. Never `1` in production. |
@@ -110,7 +110,7 @@ docker compose up --build
 ```
 
 The image runs as a non-root user, applies migrations on start, and serves via waitress.
-Provide a real `SECRET_KEY` through the environment; compose falls back to a placeholder.
+Provide a unique random `SECRET_KEY` of at least 32 characters through the environment. Compose now fails immediately if it is missing; placeholder values are rejected by the app.
 
 ## Tests and lint
 
