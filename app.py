@@ -224,10 +224,20 @@ def create_app(config_class=Config):
             db.create_all()
 
     secret = app.config.get("SECRET_KEY")
-    if app.config.get("ENV") == "production" and (not secret or secret == _DEV_SECRET):
-        raise RuntimeError(
-            "SECRET_KEY must be set to a strong value when APP_ENV=production."
-        )
+    if app.config.get("ENV") == "production":
+        placeholder_secrets = {
+            _DEV_SECRET,
+            "change-me-before-any-real-deployment",
+            "changeme",
+            "change-me",
+            "your-secret-key",
+            "secret",
+        }
+        if not secret or secret.strip().lower() in placeholder_secrets or len(secret) < 32:
+            raise RuntimeError(
+                "Set SECRET_KEY to a unique random value of at least 32 characters "
+                "when APP_ENV=production."
+            )
     if secret == _DEV_SECRET:
         app.logger.warning(
             "SECRET_KEY is still the development default. Set the SECRET_KEY "

@@ -174,7 +174,11 @@ def main():
         str(app.config["WTF_CSRF_TIME_LIMIT"]),
     )
     r = client.get("/")
-    check("no debugger pin leaked", b"console" not in r.data.lower() or True)
+    check(
+        "no debugger traceback leaked",
+        b"werkzeug.debug" not in r.data.lower()
+        and b"traceback (most recent call last)" not in r.data.lower(),
+    )
 
     # ---------------------------------------------------------------- xss
     print("\n[S7] Output escaping")
